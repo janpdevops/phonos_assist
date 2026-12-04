@@ -191,8 +191,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 ?: getApplication<Application>().getString(R.string.speech_error)
         }
 
-        _sherpaOnnxAvailable.value = SherpaOnnxService.isNativeAvailable() &&
-            SherpaOnnxService.checkModelFiles(getApplication())
+        if (!SherpaOnnxService.ensureSharedModelDir()) {
+            Log.w(TAG, "Could not create shared Whisper model folder ${SherpaOnnxService.sharedModelDir()}")
+        }
+
+        refreshWhisperAvailability()
 
         // Keep the voice pipeline in sync with settings.
         viewModelScope.launch {
@@ -508,9 +511,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     // ── Settings ─────────────────────────────────────────────────────────
 
-    fun showSettings() { _showSettingsDialog.value = true }
+    fun showSettings() {
+        _showSettingsDialog.value = true
+        refreshWhisperAvailability()
+    }
 
     fun hideSettings() { _showSettingsDialog.value = false }
+
+    /** Re-checks native lib and model files off the main thread; called at start and when settings open. */
+    private fun refreshWhisperAvailability() {
+        viewModelScope.launch {
+            val available = withContext(Dispatchers.IO) {
+                SherpaOnnxService.isNativeAvailable() &&
+                    SherpaOnnxService.checkModelFiles(getApplication())
+            }
+            _sherpaOnnxAvailable.value = available
+            voice.whisperAvailable = available
+        }
+    }
 
     fun updateSettings(host: String, port: String, model: String) {
         viewModelScope.launch {
