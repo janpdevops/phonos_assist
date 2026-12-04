@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.phonosassist.R
+import com.phonosassist.domain.AssistantPersona
 import com.phonosassist.domain.AssistantPersonas
 
 /**
@@ -33,11 +34,13 @@ import com.phonosassist.domain.AssistantPersonas
 @Composable
 fun AssistantPersonaBar(
     personaId: String,
+    personas: List<AssistantPersona>,
     onPersonaChange: (String) -> Unit,
+    onMenuOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val current = AssistantPersonas.byId(personaId)
+    val current = AssistantPersonas.byId(personaId, personas)
 
     Column(
         modifier = modifier
@@ -50,7 +53,10 @@ fun AssistantPersonaBar(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Box {
-            TextButton(onClick = { expanded = true }) {
+            TextButton(onClick = {
+                onMenuOpen()
+                expanded = true
+            }) {
                 Icon(
                     imageVector = Icons.Filled.Person,
                     contentDescription = null,
@@ -65,7 +71,7 @@ fun AssistantPersonaBar(
                 )
             }
             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                AssistantPersonas.all.forEach { persona ->
+                personas.forEach { persona ->
                     DropdownMenuItem(
                         text = { Text(persona.displayName) },
                         onClick = {

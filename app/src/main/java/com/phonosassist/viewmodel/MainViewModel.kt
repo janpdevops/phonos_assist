@@ -16,6 +16,8 @@ import com.phonosassist.data.settings.AssistantSettings
 import com.phonosassist.data.settings.SettingsRepository
 import com.phonosassist.data.settings.settingsDataStore
 import com.phonosassist.domain.AssistantLanguages
+import com.phonosassist.data.persona.PersonaLoader
+import com.phonosassist.domain.AssistantPersona
 import com.phonosassist.domain.AssistantPersonas
 import com.phonosassist.domain.InputMode
 import com.phonosassist.domain.SentenceChunker
@@ -96,6 +98,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AssistantLanguages.AUTO)
     val systemPromptId: StateFlow<String> = settings.map { it.systemPromptId }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AssistantPersonas.DEFAULT)
+
+    /** Personas from the persona folder, or the built-in ones as fallback. */
+    private val _personas = MutableStateFlow(AssistantPersonas.builtIn)
+    val personas: StateFlow<List<AssistantPersona>> = _personas.asStateFlow()
+
+    /** True when the persona folder could not be created at start (e.g. no all-files access). */
+    private val _personaFolderError = MutableStateFlow(false)
+    val personaFolderError: StateFlow<Boolean> = _personaFolderError.asStateFlow()
+
+    init {
+        viewModelScope.launch(Dispatchers.IO) {
+            if (!PersonaLoader.ensureDirectory()) _personaFolderError.value = true
+        }
+        reloadPersonas()
+    }
+
+    fun reloadPersonas() {
+        viewModelScope.launch(Dispatchers.IO) { _personas.value = PersonaLoader.load() }
+    }
 
     /** Persisted folder (SAF tree URI) for transcript exports; empty until chosen. */
     val exportTreeUri: StateFlow<String> = settings.map { it.exportTreeUri }
@@ -421,7 +442,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val history = trimContextForModel(_chatMessages.value, CONTEXT_CHAR_BUDGET)
             .map { ChatMessage(role = it.role, content = it.content) }
         val context = buildList {
-            add(ChatMessage(role = "system", content = SystemPrompt.build(current.responseLanguage, current.systemPromptId)))
+            add(ChatMessage(role = "system", content = SystemPrompt.build(current.responseLanguage, current.systemPromptId, _personas.value)))
             addAll(history)
         }
 

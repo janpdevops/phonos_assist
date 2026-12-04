@@ -9,8 +9,12 @@ package com.phonosassist.domain
  */
 object SystemPrompt {
 
-    fun build(responseLanguageCode: String?, personaId: String? = null): String {
-        val intro = AssistantPersonas.byId(personaId).prompt
+    fun build(
+        responseLanguageCode: String?,
+        personaId: String? = null,
+        personas: List<AssistantPersona> = AssistantPersonas.builtIn,
+    ): String {
+        val intro = AssistantPersonas.byId(personaId, personas).prompt
 
         val language = if (responseLanguageCode.isNullOrBlank() ||
             responseLanguageCode.equals(AssistantLanguages.AUTO, ignoreCase = true)

@@ -11,12 +11,15 @@ data class AssistantPersona(
     val prompt: String,
 )
 
-/** Hardcoded set of personas offered to the user. */
+/**
+ * Built-in personas. They are used as fallback when no persona files are found
+ * in the persona folder (see PersonaLoader).
+ */
 object AssistantPersonas {
 
     const val DEFAULT = "general"
 
-    val all: List<AssistantPersona> = listOf(
+    val builtIn: List<AssistantPersona> = listOf(
         AssistantPersona(
             id = DEFAULT,
             displayName = "General assistant",
@@ -72,6 +75,6 @@ object AssistantPersonas {
         ),
     )
 
-    fun byId(id: String?): AssistantPersona =
-        all.firstOrNull { it.id.equals(id, ignoreCase = true) } ?: all.first()
+    fun byId(id: String?, personas: List<AssistantPersona> = builtIn): AssistantPersona =
+        personas.firstOrNull { it.id.equals(id, ignoreCase = true) } ?: personas.first()
 }

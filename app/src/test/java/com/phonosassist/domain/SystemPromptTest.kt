@@ -30,8 +30,11 @@ class SystemPromptTest {
 
     @Test
     fun `selected persona overrides the prompt intro`() {
-        val prompt = SystemPrompt.build(AssistantLanguages.AUTO, "coding")
-        assertTrue(prompt.contains("software engineering mentor"))
+        val personas = listOf(
+            AssistantPersona(id = "custom", displayName = "Custom", prompt = "CUSTOM PERSONA TEXT"),
+        )
+        val prompt = SystemPrompt.build(AssistantLanguages.AUTO, "custom", personas)
+        assertTrue(prompt.contains("CUSTOM PERSONA TEXT"))
     }
 
     @Test
