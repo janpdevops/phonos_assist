@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.os.Environment
 import android.util.Log
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizer
@@ -24,6 +25,10 @@ private const val TAG = "SherpaOnnxService"
  * easy to sideload without bundling tens of MB in the APK:
  *
  *   Android/data/com.phonosassist/files/models/whisper/
+ *
+ * If that folder has no usable model, the shared folder is tried:
+ *
+ *   /storage/emulated/0/Documents/PhonosAssist/models/whisper/
  *
  * Any `*encoder*.onnx`, `*decoder*.onnx`, and `*tokens*.txt` in that folder are
  * picked up (so `tiny-`/`base-`/`small-` etc. all work).
@@ -236,8 +241,21 @@ class SherpaOnnxService(private val context: Context) {
             context.getExternalFilesDir(null)?.resolve(MODEL_SUBDIR)
                 ?: File(context.filesDir, MODEL_SUBDIR)
 
-        fun resolveModelFiles(context: Context): ModelFiles? {
-            val dir = modelDir(context)
+        /** Shared fallback folder, user-accessible without adb or Android/data access. */
+        fun sharedModelDir(): File = File(
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS),
+            "PhonosAssist/$MODEL_SUBDIR",
+        )
+
+        /** Creates the shared model folder if missing. Returns false (never throws) if that is not possible. */
+        fun ensureSharedModelDir(dir: File = sharedModelDir()): Boolean =
+            runCatching { dir.isDirectory || dir.mkdirs() || dir.isDirectory }.getOrDefault(false)
+
+        /** Looks in the app folder first, then the shared folder. */
+        fun resolveModelFiles(context: Context): ModelFiles? =
+            listOf(modelDir(context), sharedModelDir()).firstNotNullOfOrNull { resolveModelFiles(it) }
+
+        private fun resolveModelFiles(dir: File): ModelFiles? {
             val files = dir.listFiles()?.filter { it.isFile } ?: return null
             val encoder = files.firstOrNull { it.name.contains("encoder", true) && it.name.endsWith(".onnx") }
             val decoder = files.firstOrNull { it.name.contains("decoder", true) && it.name.endsWith(".onnx") }

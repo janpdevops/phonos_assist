@@ -167,6 +167,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 ?: getApplication<Application>().getString(R.string.speech_error)
         }
 
+        if (!SherpaOnnxService.ensureSharedModelDir()) {
+            Log.w(TAG, "Could not create shared Whisper model folder ${SherpaOnnxService.sharedModelDir()}")
+        }
+
         _sherpaOnnxAvailable.value = SherpaOnnxService.isNativeAvailable() &&
             SherpaOnnxService.checkModelFiles(getApplication())
 
