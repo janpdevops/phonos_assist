@@ -36,4 +36,7 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build and run unit tests
+        env:
+          PHONOS_BRANCH: ${{ github.ref_name }}
+          PHONOS_BUILD_TIME: ${{ github.event.head_commit.timestamp }}
         run: ./gradlew assembleDebug testDebugUnitTest --stacktrace

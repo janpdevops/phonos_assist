@@ -49,6 +49,8 @@ jobs:
           PHONOSASSIST_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           PHONOSASSIST_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           PHONOSASSIST_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          PHONOS_BRANCH: ${{ github.ref_name }}
+          PHONOS_BUILD_TIME: ${{ github.event.head_commit.timestamp }}
 
       - name: Verify APK signature
         run: |

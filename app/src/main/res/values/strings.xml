@@ -21,6 +21,7 @@
     <string name="delete">Delete</string>
     <string name="load">Load</string>
     <string name="app_info">PhonosAssist v1.0.0</string>
+    <string name="version_label">Version</string>
     <string name="personal_assistant">Personal voice assistant powered by local AI</string>
     <string name="llm_connection_failed">LLM connection failed: %s</string>
     <string name="speech_error">Speech error</string>
