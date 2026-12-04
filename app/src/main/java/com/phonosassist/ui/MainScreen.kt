@@ -23,10 +23,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -125,6 +125,7 @@ fun MainScreen(
     val chatHistory by viewModel.chatHistory.collectAsState()
     val inputLanguage by viewModel.inputLanguage.collectAsState()
     val responseLanguage by viewModel.responseLanguage.collectAsState()
+    val systemPromptId by viewModel.systemPromptId.collectAsState()
     val inputMode by viewModel.inputMode.collectAsState()
     val textDraft by viewModel.textDraft.collectAsState()
 
@@ -368,6 +369,10 @@ fun MainScreen(
                         responseLanguage = responseLanguage,
                         onInputLanguageChange = viewModel::setInputLanguage,
                         onResponseLanguageChange = viewModel::setResponseLanguage,
+                    )
+                    AssistantPersonaBar(
+                        personaId = systemPromptId,
+                        onPersonaChange = viewModel::setSystemPrompt,
                     )
                 }
             },

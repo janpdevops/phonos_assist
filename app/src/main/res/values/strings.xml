@@ -54,6 +54,7 @@
     <string name="lang_input">I speak</string>
     <string name="lang_response">Assistant replies</string>
     <string name="lang_same_as_input">Same as input</string>
+    <string name="persona_label">Persona</string>
     <string name="export_chat">Export transcript</string>
     <string name="export_folder">Choose export folder</string>
     <string name="export_saved">Transcript saved</string>
