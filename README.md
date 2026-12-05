@@ -1,3 +1,18 @@
+# This is a development fork of PhonosAssist 
+This is based on https://github.com/lukskrp/phonos_assist
+
+## What is new?
+- Issue #1: The key input no longer obscures the text input field.
+- Issue #3: Personalities and different system prompts. The user can put his own system prompts into files under `Documents/PhonosAssist/personas`.
+- Version information is included on build and shown in the app's settings. The version is based on the git branch and commit time.
+- Issue #4: The models can also be loaded from user space (Documents/PhonosAssist/models/whisper/). 
+
+## What are the branches? 
+- main: the main branch of the original project. It should be kept in sync with the original project.
+- issue-<nn>: branches for specific issues in the original project. I try to isolate the changes, so they can be merged back to the original project independently.
+- integration: this is the testing and integration branch. It contains the changes from the issue branches. It also receives tags on working versions.
+
+
 # PhonosAssist
 
 A personal, hands-free voice assistant for Android, powered by a local LLM.
