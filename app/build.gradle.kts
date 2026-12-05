@@ -28,7 +28,7 @@ android {
     }
     val ciBranch = System.getenv("PHONOS_BRANCH") ?: gitBranch()
     val ciTime = buildTime()
-    val buildVersionName = "0.1.1-${ciBranch}-${ciTime}"
+    val buildVersionName = "0.1.2-${ciBranch}-${ciTime}"
 
     defaultConfig {
         applicationId = "com.phonosassist"
